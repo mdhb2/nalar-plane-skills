@@ -1,43 +1,44 @@
 ---
 name: np-standards
-description: BASIC (Phase 2) owner of NPS shared rules — rich-text, document markers, status and verification policy. Referenced by other skills; do not duplicate its rules.
+description: Owner of NPS shared rules and canonical templates — rich-text, markers, INTENT/PRD/SRS/HANDOFF/LOG templates, status and verification policy. Referenced by other skills; do not duplicate its rules.
 ---
 
-> BASIC — Phase 2 initial version. Covers only the rules needed for basic testing. Full templates land in Phase 5.
+## Rich-Text
 
-## Rules
+- Plane Description and Comments use HTML fields; never raw Markdown for Plane rendering. See `references/rich-text-conventions.md`.
 
-### Rich-Text
+## Document Markers
 
-- Plane Description and Comments MUST use HTML (`comment_html`, `description_html`).
-- NEVER rely on raw Markdown for rendering in Plane.
-- Verified round-trip: `<p>Probe <strong>rich-text</strong> write.</p>` saves and reads back exactly.
+- Five markers stored as Plane Comments: `#PRD`, `#SRS`, `#INTENT`, `#HANDOFF`, `#LOG` (bold + underline). Check existence before creating. See marker lines in each template under `references/`.
 
-### Document Markers
+## Templates
 
-- Five markers, stored as Plane Comments (not attachments): `#PRD`, `#SRS`, `#INTENT`, `#HANDOFF`, `#LOG`.
-- Marker format: bold + underline — `<p><u><strong>#MARKER</strong></u> ...</p>`.
-- Verified: `<p><u><strong>#LOG</strong></u> probe comment</p>` round-trips exactly.
-- Before creating a marker comment, check whether one already exists (duplicate prevention).
+- INTENT → `references/intent-template.md`.
+- PRD → `references/prd-template.md` (14 canonical sections, use only relevant).
+- SRS → `references/srs-template.md` (with traceability `PRD FR-XXX → this SRS`).
+- HANDOFF → `references/handoff-template.md`; Parent aggregate → `references/parent-handoff-template.md`.
+- LOG → `references/log-template.md` (important events only).
 
-### Status Policy (basic)
+## Status Policy
 
 - Status follows the project's actual configuration — list states first, never assume fixed names.
-- NEVER treat `In Progress` (or any status) as ownership or a lock. Plane is not a locking system.
+- NEVER treat any status as ownership or a lock. Plane is not a locking system.
 
-### Verification Policy (basic)
+## Verification Policy
 
 - NEVER claim an operation succeeded before MCP confirms it.
-- Every important write REQUIRES read-back verification (retrieve the item/comment after create/update).
+- Every important write REQUIRES read-back verification.
 - NEVER mark Done without evidence (implementation result + test result).
 
-### Credential Policy
+## Credential Policy
 
-- No credentials of any kind in repo, examples, fixtures, or tests.
-- Credentials only via MCP global config / environment.
+- No credential of any kind in repo, examples, fixtures, or tests.
+- Access only via MCP global config / environment.
 - Request user approval for impactful or irreversible operations (delete, archive).
 
 ## References
 
+- `references/rich-text-conventions.md` — allowed tags, fields, mention syntax, round-trip rule.
+- `references/intent-template.md`, `references/prd-template.md`, `references/srs-template.md`, `references/handoff-template.md`, `references/parent-handoff-template.md`, `references/log-template.md` — canonical templates.
 - `../../docs/mcp-capability-matrix.md` — which MCP ops are verified on this runtime.
-- `../../docs/skill-catalog.md` — full rule set planned for Phase 5.
+- `../../docs/skill-catalog.md` — skill contracts and test requirements.

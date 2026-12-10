@@ -1,22 +1,23 @@
 ---
 name: np-project-context
-description: BASIC (Phase 2) identifies and validates the active project linking a local folder to Plane. Triggers when a workflow needs to know which project or task is active; asks instead of guessing.
+description: Identifies and validates the active project linking a local folder to Plane, including workspace match and task-from-conversation identification. Triggers when a workflow needs to know which project or task is active; asks instead of guessing.
 ---
-
-> BASIC — Phase 2 initial version. Reads and validates `.nalarplane/config.json`; full task-from-conversation identification lands in Phase 5.
 
 ## Procedure
 
 1. Look for `.nalarplane/config.json` in the local project folder.
    - Missing → project is NOT initialized. Route to `np-init` (do not guess a project).
-2. Read `projectId` from the config.
+2. Read `projectId` and `workspace` from the config.
 3. Validate via `project retrieve` with that id:
-   - Success → project is active.
+   - Success → compare retrieved project workspace against config `workspace`.
+     - Match → project is active.
+     - Mismatch → report expected vs actual, ask the user to re-run `np-init`. Do not proceed with the mismatched project.
    - Failure (not found / no access) → report the mismatch, ask the user to re-run `np-init`.
-4. If the workflow also needs a task: use only a task the user named explicitly (identifier like `MDHB2-3` via `workitem retrieve_by_identifier`, or a UUID already in context).
-   - Ambiguous or unnamed → ask the user. NEVER pick a project or task by guessing.
+4. Task from conversation (only when the workflow needs a task):
+   - Explicit identifier in context (e.g. `MDHB2-3` via `workitem retrieve_by_identifier`) or UUID already in context → resolve it and return the task.
+   - Ambiguous or unnamed → `workitem list` for candidates, present them, and ask. NEVER pick a task by guessing.
 
-## Config Format (basic)
+## Config Format
 
 ```json
 {
@@ -30,5 +31,5 @@ description: BASIC (Phase 2) identifies and validates the active project linking
 
 ## Rules (from np-standards)
 
-- Referenced rules live in `np-standards`; this skill does not duplicate them.
-- Ambiguous context → ask, never guess (Test F).
+- Shared marker, rich-text, status, and verification policies live in `np-standards`; this skill does not duplicate them.
+- Ambiguous context → ask, never guess.

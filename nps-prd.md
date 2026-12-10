@@ -45,14 +45,14 @@ Agent harus dapat memahami kebutuhan user dan memilih workflow yang tepat.
 
 Pengembangan dibagi menjadi enam tahap:
 
-| Tahap | Fokus | Hasil |
-|---|---|---|
-| 1 | Kerangka dan informasi skill | Blueprint dan struktur repository |
-| 2 | Master dan basic skills | Skill awal yang dapat diuji |
-| 3 | Distribusi dan lifecycle | Install, update, uninstall |
-| 4 | Main skills | Empat workflow utama |
-| 5 | Supporting skills | Seluruh skill pendukung |
-| 6 | Integrasi dan finalisasi | NPS v1 siap digunakan |
+| Tahap  | Fokus                        | Hasil                             |
+| ------ | ---------------------------- | --------------------------------- |
+| 1 done | Kerangka dan informasi skill | Blueprint dan struktur repository |
+| 2 done | Master dan basic skills      | Skill awal yang dapat diuji       |
+| 3 done | Distribusi dan lifecycle     | Install, update, uninstall        |
+| 4 done | Main skills                  | Empat workflow utama              |
+| 5 done | Supporting skills            | Seluruh skill pendukung           |
+| 6      | Integrasi dan finalisasi     | NPS v1 siap digunakan             |
 
 Urutan ini menjadi acuan utama pengembangan.
 

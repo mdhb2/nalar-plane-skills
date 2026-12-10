@@ -1,6 +1,6 @@
 ---
 name: np-master
-description: Single entry point for NalarPlane Skills; detects NPS or Plane-related intent, checks project context, and routes to the right basic skill. Main workflow routing is a placeholder until Phase 4.
+description: Single entry point for NalarPlane Skills; detects intent, checks project context, and routes to the right basic or main-workflow skill.
 ---
 
 ## Intent Detection
@@ -22,14 +22,30 @@ description: Single entry point for NalarPlane Skills; detects NPS or Plane-rela
 - Folder not linked yet → `np-init`.
 - Needs shared rules (markers, rich-text, verification) → `np-standards` (referenced internally, not user-facing).
 
-## Placeholders (Phase 4)
+## Main Routing
 
-- Explore / clarify a need → `np-explore` (NOT YET IMPLEMENTED — say so, do not improvise the workflow).
-- Turn an approved idea into a Parent Task + PRD → `np-to-task` (NOT YET IMPLEMENTED).
-- Split a PRD into Subtasks + SRS → `np-slice` (NOT YET IMPLEMENTED).
-- Implement a task → `np-execute` (NOT YET IMPLEMENTED).
+- Ambiguous need or new idea to clarify → `np-explore`.
+- Approved exploration to turn into a Parent Task + PRD → `np-to-task`.
+- Parent Task with current #PRD ready to split into Subtasks + SRS → `np-slice`.
+- Subtask or Parent with SRS ready to implement → `np-execute`.
 
-For unimplemented targets: state plainly that the workflow is unavailable, record what the user wanted, and stop. Do not simulate the workflow.
+## Supporting Routing
+
+- Resume point or HANDOFF needed → `np-handoff`.
+- Record/fetch decision/error/solution/verification → `np-log`.
+- Status must reflect real condition → `np-status`.
+- Pre-Done verdict needed → `np-verify`.
+- Order/group Subtasks, Cycle/Module grouping → `np-planning`.
+
+## Context Awareness
+
+- Prefer the current conversation's project/task identifiers over re-asking.
+- Carry forward known evidence (test output refs, verification verdicts) when routing to `np-status`/`np-verify`.
+
+## Error Handling
+
+- MCP failure → report `op + args + current state`; never treat `pending/` as stored.
+- Destructive ops (delete/archive) require user approval first.
 
 ## Rules (from np-standards)
 

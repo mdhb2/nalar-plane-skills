@@ -4,7 +4,7 @@ NalarPlane Skills (NPS) adalah kumpulan portable Agent Skills yang memberi workf
 
 ## Status
 
-Phase 3 — Distribution. Repo publik `mdhb2/nalar-plane-skills` dengan layout `skills/` terdeteksi Skills CLI 1.10.1; install/update/uninstall terverifikasi (lihat `docs/installation.md`).
+Phase 6 — Integration & Release. 15 skills (`check-skills.sh` 15/0); E2E A/B/C terverifikasi di project MDHB2; Matrix mencakup Page/Cycle/Module + batasan Done; rilis v1.0.0 siap (lihat `CHANGELOG.md`).
 
 ## Arsitektur
 
@@ -34,11 +34,16 @@ nalarplane-skills/
 │   ├── roadmap.md
 │   ├── skill-catalog.md
 │   ├── development-guide.md
+│   ├── installation.md
+│   ├── update-uninstall.md
+│   ├── troubleshooting.md
 │   └── mcp-capability-matrix.md
 ├── skills/
 │   ├── np-master/ np-standards/ np-project-context/
 │   ├── np-plane-read/ np-plane-write/ np-init/
-│   └── (masing-masing berisi SKILL.md)
+│   ├── np-explore/ np-to-task/ np-slice/ np-execute/
+│   ├── np-handoff/ np-log/ np-status/ np-verify/ np-planning/
+│   └── (masing-masing berisi SKILL.md; np-standards + references/)
 └── tests/
     ├── fixtures/
     ├── schemas/

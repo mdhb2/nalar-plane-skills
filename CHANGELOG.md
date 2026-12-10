@@ -4,6 +4,21 @@ Semua perubahan penting pada project ini dicatat di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.0.0] - 2026-12-10
+
+### Added
+
+- Phase 4: 4 main skills (`np-explore`, `np-to-task`, `np-slice`, `np-execute`) dengan routing master dan evidence-based execution.
+- Phase 5: 7 template kanonis di `skills/np-standards/references/`; 4 basic skill disempurnakan; 5 skill baru (`np-handoff`, `np-log`, `np-status`, `np-verify`, `np-planning`); dedup inline Phase-4.
+- Phase 6: final `np-master` integration (main + supporting routing, context awareness, error handling); E2E A/B/C terverifikasi di project MDHB2 (Parent+PRD → 2 Subtask+SRS → eksekusi → LOG/HANDOFF → In Progress); `docs/troubleshooting.md`.
+- Matrix: Page (`list/retrieve/create/archive/delete`), Cycle/Module (`manage_workitems`+`list_workitems`) Didukung; batasan `workitem update → Done` (HTTP 400 konsisten, project ini) + cascade delete Parent→Subtasks tercatat.
+
+### Known limitations
+
+- `workitem update` ke state grup `completed` (Done) ditolak server di project ini — selesaikan di `In Progress` + HANDOFF final sebagai bukti (lihat `docs/troubleshooting.md`).
+- Repo terpublikasi saat audit masih 6 skill; push Phase 4–6 lalu ulangi audit `--list` (ekspektasi 15) sebelum klaim instal penuh v1.
+- Klaim kompatibilitas OpenCode/OMP/Hermes membutuhkan uji per runtime (belum dilakukan).
+
 ## [Unreleased]
 
 ### Added

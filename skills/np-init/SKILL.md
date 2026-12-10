@@ -26,7 +26,7 @@ description: Initializes a local folder by linking it to one user-chosen Plane p
      - tasks → `workitem list --project-id <id>` (paginate: follow `cursor` until exhausted; empty result is valid, not an error).
      - cycles → `cycle list --project-id <id>`.
      - modules → `module list --project-id <id>`.
-     - pages → `page list --project-id <id>` (on failure write empty list and report it — page ops are the least verified across runtimes).
+     - pages → `page list --project-id <id>` (on failure write empty list and report it — page reads fall back to empty, never block).
    - Write four files (metadata + IDs only, never bodies):
      - `.nalarplane/index/tasks.json`
      - `.nalarplane/index/cycles.json`
@@ -43,10 +43,11 @@ description: Initializes a local folder by linking it to one user-chosen Plane p
 7. Verify: re-read `config.json` + all four index files from disk, confirm valid JSON and `count == len(items)`. Report linked project name/identifier + per-file counts (e.g. `tasks: 7, cycles: 2, modules: 3, pages: 0`).
 8. On any fetch/write failure: report which call failed with what args and what the current state is. Stage nothing as success — `pending/` holds only operations not yet confirmed by MCP, never treated as stored.
 
-## Rules (from np-standards)
+## Rules
 
 - Config holds ids only — no token, no credential of any kind, ever.
 - Index holds metadata + IDs only — never description/comment bodies; Plane stays Source of Truth.
 - One folder links to exactly one Plane project.
 - Destructive overwrite requires user approval.
 - Never assume a tool exists from API docs — index uses only matrix-verified ops (`docs/mcp-capability-matrix.md`).
+- Shared marker, rich-text, status, and verification policies are owned by `np-standards`; this skill references them, never copies them.

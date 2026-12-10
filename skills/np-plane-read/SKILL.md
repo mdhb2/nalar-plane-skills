@@ -1,9 +1,7 @@
 ---
 name: np-plane-read
-description: BASIC (Phase 2) reads Plane data — projects, work items, comments — and identifies document markers. Triggers whenever a workflow needs current Plane data; reads only what is needed.
+description: Reads Plane data — projects, work items, Subtasks, comments with marker identification, Pages, Cycles, Modules — returning current documents. Triggers whenever a workflow needs current Plane data; reads only what is needed.
 ---
-
-> BASIC — Phase 2 initial version. Project / work item / comment reads only. Page, Cycle, Module reads land in Phase 5.
 
 ## Procedure
 
@@ -13,8 +11,11 @@ description: BASIC (Phase 2) reads Plane data — projects, work items, comments
    - Work item list → `workitem list` (with `project_id`; omit it only to search the whole workspace).
    - Single work item → `workitem retrieve` (returns `description_html` among full fields).
    - Comments → `workitem_comment list`, then `retrieve` for the one needed.
-3. When reading comments, identify document markers: `<u><strong>#PRD</strong></u>`, `#SRS`, `#INTENT`, `#HANDOFF`, `#LOG` (bold + underline per `np-standards`). The newest comment carrying a marker is the current document for that marker.
-4. Return only the data asked for. Do NOT fetch related items speculatively (token efficiency).
+3. Subtasks: `workitem list` + filter `parent` == Parent UUID, paginate via `cursor` until exhausted.
+4. Current document: the newest comment carrying a marker (`#PRD`, `#SRS`, `#INTENT`, `#HANDOFF`, `#LOG` in bold + underline per `np-standards`) is the current document for that marker — `comment list`, then selective `retrieve`.
+5. Cycles/Modules: `cycle list` + `retrieve`, `module list` + `retrieve` (both verified on the MDHB2 project: 2 cycles, 3 modules).
+6. Pages: `page list` (+ `project_id`) / `retrieve` — verified working on this runtime. On read failure: report the failure and treat as empty; do not block the workflow.
+7. Return only the data asked for. Do NOT fetch related items speculatively (token efficiency).
 
 ## Verified Behaviors (see mcp-capability-matrix.md)
 
@@ -22,6 +23,7 @@ description: BASIC (Phase 2) reads Plane data — projects, work items, comments
 - `workitem retrieve` needs the UUID; resolve `PROJECT-N` identifiers via `retrieve_by_identifier`.
 - `state list` with a project id gives the real workflow states — never assume fixed names.
 - `workitem_type` is NOT available on this workspace's plan — never reference `type_id`.
+- Page/Cycle/Module reads verified on this runtime (see matrix Tool Matrix).
 
 ## Rules (from np-standards)
 

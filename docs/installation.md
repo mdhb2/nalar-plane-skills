@@ -3,6 +3,9 @@
 Sumber kanonis: shorthand `mdhb2/nalar-plane-skills`.
 Alias URL penuh `https://github.com/mdhb2/nalar-plane-skills` teruji menampilkan 6 skill yang sama via `--list` (CLI 1.10.1).
 
+> Catatan rilis: audit `--list` di atas merefleksikan commit terpublikasi saat audit.
+> Setelah Phase 5/6 di-push, ulangi audit — ekspektasi 15 skill — sebelum klaim instalasi penuh v1.
+
 ## Prasyarat
 
 - Node.js ≥22.20 (teruji lokal `v24.22.2`).

@@ -1,6 +1,6 @@
 # Skill Catalog — NalarPlane Skills
 
-Katalog 15 skill NPS. Sumber: PRD §4 (Skill Architecture). Blueprint Phase 1 — belum ada implementasi workflow.
+Katalog 15 skill NPS (v1.0.0). Sumber: PRD §4 (Skill Architecture). Phase 6: seluruh skill terimplementasi dan teruji E2E.
 
 ## Ringkasan
 

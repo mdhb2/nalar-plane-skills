@@ -19,8 +19,8 @@ Item probe yang dibuat selama verifikasi sudah dihapus kembali.
 | `workitem list` | project_id, pql, order_by, per_page, cursor, expand, fields (opsional) | OK — 7 item pada project uji | Tanpa project_id = cari seluruh workspace | Didukung |
 | `workitem retrieve` | project_id, workitem_id (+ expand/fields opsional) | OK — seluruh field + description_html | UUID workitem_id wajib; gunakan identifier via `retrieve_by_identifier` bila hanya tahu `MDHB2-N` | Didukung |
 | `workitem create` | project_id, name (+ description_html, priority, state, dsb. opsional) | OK — dibuat + terbaca kembali | `description_html` menang atas `description_stripped` bila keduanya diisi | Didukung |
-| `workitem update` | project_id, workitem_id (+ field yang diubah) | OK — rename terverifikasi via read-back | Hanya field yang dikirim yang berubah; kosongkan via `[]`/`null` sesuai tipe | Didukung |
-| `workitem delete` | project_id, workitem_id | OK — item probe terhapus | Irreversible — minta persetujuan user dulu | Didukung |
+| `workitem update` state → `completed` (Done) | project_id, workitem_id, state=<Done UUID> (`--state` maupun `-j`) | GAGAL konsisten: HTTP 400 `State is not valid` pada item E2E (baru + lama), semua jalur arg; 1 keberhasilan `-j` terisolasi tak terulang | Target Todo/In Progress/Cancelled via flag OK; selesai E2E = status `In Progress` + HANDOFF final sebagai bukti | Tidak didukung (project ini) |
+| `workitem delete` Parent + Subtasks | project_id, workitem_id (Parent) | OK — delete Parent men-cascade Subtasks (probe MDHB2-13/14/15 hilang, count kembali 7); delete Subtask langsung 403 setelah Parent terhapus | Hapus Parent = hapus seluruh subtree; persetujuan user wajib | Didukung |
 | `workitem_comment list` | project_id, workitem_id (+ cursor, per_page) | OK — daftar kosong terbaca benar | — | Didukung |
 | `workitem_comment retrieve` | project_id, workitem_id, comment_id | OK | — | Didukung |
 | `workitem_comment create` | project_id, workitem_id, comment_html (+ access opsional) | OK — marker `<u><strong>#LOG</strong></u>` tersimpan dan terbaca kembali persis | `comment_html` wajib HTML; mention berupa `@[<user uuid>]` | Didukung |
@@ -29,10 +29,10 @@ Item probe yang dibuat selama verifikasi sudah dihapus kembali.
 | `state list` | project_id opsional | OK — Backlog/Todo/In Progress/Done/Cancelled + group + id | Tanpa project_id = katalog workspace; state triage milik Plane, tidak tercantum | Didukung |
 | `cycle list` / `retrieve` | project_id (+ archived, status, cursor, per_page) | OK — 2 cycle pada project uji | — | Didukung |
 | `module list` / `retrieve` | project_id (+ archived, cursor, per_page) | OK — 3 module pada project uji | — | Didukung |
-| `page list` / `retrieve` | project_id opsional | Skema terkonfirmasi dari help; belum dipanggil | Uji sebelum dipakai di skill | Belum diuji |
-| `intake list` / `retrieve` | project_id | Skema terkonfirmasi dari help; belum dipanggil | Uji sebelum dipakai di skill | Belum diuji |
-| `workitem_type list` | project_id opsional | GAGAL: `Work item types is not available on this workspace's plan` | Tidak dapat dipakai di workspace ini; jangan referensikan type_id | Tidak didukung |
-| `workitem search` / `count` | query / project_id + pql + group_by | Skema terkonfirmasi dari help; belum dipanggil | Untuk PQL kompleks, panggil `get_pql_reference` dulu | Belum diuji |
+| `page list` / `retrieve` | project_id opsional (+ page_id for retrieve) | OK — 1 page pada project uji (`Project Design Spec`), retrieve by id terverifikasi | — | Didukung |
+| `page create` / `archive` / `delete` | name + description_html (+ project_id); delete mensyaratkan archived | OK — probe page dibuat + terbaca kembali + archive + delete terverifikasi | Delete irreversible; archive dulu sebelum delete | Didukung |
+| `cycle manage_workitems` / `list_workitems` | project_id, cycle_id (+ add_ids/remove_ids) | OK — add + read-back `list_workitems` terverifikasi pada cycle aktif; `create` butuh `owned_by` (member id) | Menambah item ke cycle yang sudah completed ditolak (HTTP 400); gunakan cycle aktif | Didukung |
+| `module manage_workitems` / `list_workitems` | project_id, module_id (+ add_ids/remove_ids) | OK — add + read-back + remove terverifikasi | — | Didukung |
 
 ## Rich-Text
 
