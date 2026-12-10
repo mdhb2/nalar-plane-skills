@@ -1,14 +1,12 @@
 ---
 name: np-init
-description: BASIC (Phase 2) initializes a local project folder by linking it to one user-chosen Plane project. Triggers when a folder has no .nalarplane/ config; never picks a project by guessing.
+description: Initializes a local folder by linking it to one user-chosen Plane project, then builds local task index. Triggers when a folder has no .nalarplane/ config or index is missing/stale; never picks a project by guessing.
 ---
-
-> BASIC — Phase 2 initial version. Creates `.nalarplane/config.json` only; index metadata files land in Phase 5.
 
 ## Procedure
 
 1. Check for an existing `.nalarplane/config.json`.
-   - Present → read it, validate the project via `project retrieve`, report the link. Do NOT overwrite without user approval.
+   - Present → read it, validate the project via `project retrieve`, then refresh the index (step 6). Do NOT overwrite without user approval.
 2. List available projects via `project list` and show the user names + identifiers.
 3. Ask the user to CHOOSE one project. NEVER pick automatically, even if there is only one candidate.
 4. Write `.nalarplane/config.json`:
@@ -20,11 +18,35 @@ description: BASIC (Phase 2) initializes a local project folder by linking it to
 }
 ```
 
-5. Validate the link: `project retrieve` with the chosen id must succeed.
-6. Report the linked project name and identifier back to the user.
+5. Validate the link: `project retrieve` with the chosen id must succeed. Stop on failure — do not build an index for an unvalidated project.
+6. Build the index (REQUIRED — FR-006 §5.5, not optional):
+   - Create dirs: `.nalarplane/index/` and `.nalarplane/pending/` (keep a `.gitkeep` in `pending/` so empty dir survives VCS).
+   - Get the project `identifier` (e.g. `MDHB2`) from the step-5 `project retrieve` — needed to build task identifiers below.
+   - Fetch with the validated `projectId`:
+     - tasks → `workitem list --project-id <id>` (paginate: follow `cursor` until exhausted; empty result is valid, not an error).
+     - cycles → `cycle list --project-id <id>`.
+     - modules → `module list --project-id <id>`.
+     - pages → `page list --project-id <id>` (on failure write empty list and report it — page ops are the least verified across runtimes).
+   - Write four files (metadata + IDs only, never bodies):
+     - `.nalarplane/index/tasks.json`
+     - `.nalarplane/index/cycles.json`
+     - `.nalarplane/index/modules.json`
+     - `.nalarplane/index/pages.json`
+   - File shape (same envelope for all four; keys differ per type):
+     - `tasks.json`: `items[].{identifier, id, sequence_id, name, state, state_group, priority, parent, cycle_id}`.
+       `identifier` is CONSTRUCTED as `<projectIdentifier>-<sequence_id>` (e.g. `MDHB2-7`) — `workitem list` returns `sequence_id` but no `identifier` field; resolve a single item via `retrieve_by_identifier` when the UUID is needed.
+     - `cycles.json`: `items[].{id, name, start_date, end_date}` (`cycle list` returns no `status` field — derive current/upcoming/completed from dates only if needed).
+     - `modules.json`: `items[].{id, name, status}`.
+     - `pages.json`: `items[].{id, name}`.
+     - Envelope: `{"projectId": "<uuid>", "syncedAt": "<ISO-8601 UTC>", "count": N, "items": [...]}`.
+     - Empty source → `{"projectId": "...", "syncedAt": "...", "count": 0, "items": []}`.
+7. Verify: re-read `config.json` + all four index files from disk, confirm valid JSON and `count == len(items)`. Report linked project name/identifier + per-file counts (e.g. `tasks: 7, cycles: 2, modules: 3, pages: 0`).
+8. On any fetch/write failure: report which call failed with what args and what the current state is. Stage nothing as success — `pending/` holds only operations not yet confirmed by MCP, never treated as stored.
 
 ## Rules (from np-standards)
 
 - Config holds ids only — no token, no credential of any kind, ever.
+- Index holds metadata + IDs only — never description/comment bodies; Plane stays Source of Truth.
 - One folder links to exactly one Plane project.
 - Destructive overwrite requires user approval.
+- Never assume a tool exists from API docs — index uses only matrix-verified ops (`docs/mcp-capability-matrix.md`).
