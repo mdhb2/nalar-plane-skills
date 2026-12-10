@@ -4,7 +4,7 @@ NalarPlane Skills (NPS) adalah kumpulan portable Agent Skills yang memberi workf
 
 ## Status
 
-Phase 1 — Foundation (PRD v1.0 Draft). Kerangka repo, katalog skill, dan dokumentasi arsitektur; belum ada workflow skill yang diimplementasikan.
+Phase 3 — Distribution. Repo publik `mdhb2/nalar-plane-skills` dengan layout `skills/` terdeteksi Skills CLI 1.10.1; install/update/uninstall terverifikasi (lihat `docs/installation.md`).
 
 ## Arsitektur
 
@@ -23,7 +23,7 @@ Plane MCP → Plane.so (SOURCE OF TRUTH)
 
 Lihat `docs/architecture.md` untuk diagram konseptual lengkap, tabel responsibility, dan pohon dependency.
 
-## Struktur Repo (Phase 2)
+## Struktur Repo
 
 ```text
 nalarplane-skills/
@@ -53,7 +53,28 @@ Baca `CONTRIBUTING.md` dan `docs/development-guide.md` sebelum mengubah apa pun.
 
 ## Distribusi
 
-Distribusi via GitHub + Skills CLI mendarat di Phase 3.
+Via GitHub + Skills CLI (`npx -y skills@1.10.1`, Node ≥22.20). Shorthand kanonis `mdhb2/nalar-plane-skills` (alias URL penuh `https://github.com/mdhb2/nalar-plane-skills` — diuji sekali di `docs/installation.md`).
+
+```bash
+# Lihat isi tanpa instal
+npx -y skills@1.10.1 add mdhb2/nalar-plane-skills --list
+# Instal penuh ke runtime terdeteksi
+npx -y skills@1.10.1 add mdhb2/nalar-plane-skills --skill '*' -y
+# Instal selektif
+npx -y skills@1.10.1 add mdhb2/nalar-plane-skills --skill np-master -a opencode -y
+# Update
+npx skills check
+npx skills update np-master -y
+npx skills update -p -y --discover
+npx skills update -p -y --prune
+# Hapus
+npx skills remove np-master -y
+npx skills remove mdhb2/nalar-plane-skills -y
+# Scope: tanpa flag = project (`./<agent>/skills/`), `-g` = global (`~/…`); contoh global:
+npx -y skills@1.10.1 add mdhb2/nalar-plane-skills --skill '*' -g -a opencode -y
+```
+
+Detail: `docs/installation.md`, `docs/update-uninstall.md`.
 
 ## Lisensi
 
