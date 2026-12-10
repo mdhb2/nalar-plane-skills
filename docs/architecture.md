@@ -115,7 +115,7 @@ Hubungan di atas bersifat logis — panggil hanya skill yang diperlukan, bukan s
 
 ## Konvensi Penamaan
 
-- Folder skill: `np-<lowercase-hyphen>/` (mis. `np-project-context/`).
+- Folder skill: `skills/np-<lowercase-hyphen>/` (mis. `skills/np-project-context/`).
 - File skill selalu bernama `SKILL.md` (kapital).
 - Reference files: `references/<lowercase-hyphen>.md`.
 - Document marker: `#PRD`, `#SRS`, `#INTENT`, `#HANDOFF`, `#LOG` — disimpan sebagai Plane Comments dengan format bold + underline.

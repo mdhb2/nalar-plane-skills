@@ -39,5 +39,5 @@ description: BASIC (Phase 2) owner of NPS shared rules — rich-text, document m
 
 ## References
 
-- `docs/mcp-capability-matrix.md` — which MCP ops are verified on this runtime.
-- `docs/skill-catalog.md` — full rule set planned for Phase 5.
+- `../../docs/mcp-capability-matrix.md` — which MCP ops are verified on this runtime.
+- `../../docs/skill-catalog.md` — full rule set planned for Phase 5.

@@ -7,7 +7,7 @@ Prosedur untuk coding agent yang mengembangkan NPS. Sumber: PRD §1.4, §14. Ruj
 1. Pastikan skill tercantum di `docs/skill-catalog.md` dengan tahap pengembangan yang sudah tiba (jangan buat skill Phase 4/5 selama Phase 2).
 2. Periksa dependency skill di pohon dependency (`docs/architecture.md`) dan pastikan skill yang dirujuk sudah tersedia pada level yang dibutuhkan.
 3. Periksa instruksi yang sudah tersedia (terutama `np-standards`) — rujuk, jangan duplikasi.
-4. Buat folder `np-<nama>/` dengan file `SKILL.md` (frontmatter `name` == nama folder + `description` fungsi dan trigger).
+4. Buat folder `skills/np-<nama>/` dengan file `SKILL.md` (frontmatter `name` == nama folder + `description` fungsi dan trigger).
 5. Tambahkan `references/` hanya jika instruksi terlalu panjang untuk satu `SKILL.md`.
 6. Daftarkan/perbarui entri skill di `docs/skill-catalog.md` bila katalog berubah.
 
@@ -39,7 +39,7 @@ Prosedur untuk coding agent yang mengembangkan NPS. Sumber: PRD §1.4, §14. Ruj
    bash tests/validation/check-skills.sh
    ```
 
-2. Skrip memeriksa tiap `np-*/SKILL.md`:
+2. Skrip memeriksa tiap `skills/np-*/SKILL.md`:
    - Blok `---` pembuka frontmatter ada.
    - `name:` ada dan nilainya == nama folder.
    - `description:` ada dan tidak kosong.
@@ -50,9 +50,9 @@ Prosedur untuk coding agent yang mengembangkan NPS. Sumber: PRD §1.4, §14. Ruj
 ## 5. Cara Menambahkan Reference Files
 
 1. Tambahkan reference hanya bila instruksi terlalu panjang untuk satu `SKILL.md` (<500 baris tetap batas).
-2. Simpan di `np-<nama>/references/<lowercase-hyphen>.md`.
+2. Simpan di `skills/np-<nama>/references/<lowercase-hyphen>.md`.
 3. Muat reference on-demand dari `SKILL.md` (progressive disclosure: metadata → `SKILL.md` → `references/`).
-4. Template canonical (INTENT/PRD/SRS/HANDOFF/LOG, rich-text) milik `np-standards/references/` — skill lain merujuk, bukan menyalin.
+4. Template canonical (INTENT/PRD/SRS/HANDOFF/LOG, rich-text) milik `skills/np-standards/references/` — skill lain merujuk, bukan menyalin.
 
 ## 6. Cara Memperbarui Dokumentasi
 

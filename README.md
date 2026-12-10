@@ -23,7 +23,7 @@ Plane MCP → Plane.so (SOURCE OF TRUTH)
 
 Lihat `docs/architecture.md` untuk diagram konseptual lengkap, tabel responsibility, dan pohon dependency.
 
-## Struktur Repo (Phase 1)
+## Struktur Repo (Phase 2)
 
 ```text
 nalarplane-skills/
@@ -33,9 +33,12 @@ nalarplane-skills/
 │   ├── architecture.md
 │   ├── roadmap.md
 │   ├── skill-catalog.md
-│   └── development-guide.md
-├── np-master/
-│   └── SKILL.md
+│   ├── development-guide.md
+│   └── mcp-capability-matrix.md
+├── skills/
+│   ├── np-master/ np-standards/ np-project-context/
+│   ├── np-plane-read/ np-plane-write/ np-init/
+│   └── (masing-masing berisi SKILL.md)
 └── tests/
     ├── fixtures/
     ├── schemas/

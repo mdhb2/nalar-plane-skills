@@ -1,24 +1,24 @@
 #!/usr/bin/env bash
-# check-skills.sh — static validation for NPS SKILL.md files (Phase 1).
-# PASS/FAIL per np-*/SKILL.md; summary "PASS: N, FAIL: M"; exit 0 iff M == 0.
-# Ignores everything except np-*/SKILL.md (AGENTS.md/docs not checked).
+# check-skills.sh — static validation for NPS SKILL.md files.
+# PASS/FAIL per skills/np-*/SKILL.md; summary "PASS: N, FAIL: M"; exit 0 iff M == 0.
+# Ignores everything except skills/np-*/SKILL.md (AGENTS.md/docs not checked).
 set -u
 
 pass=0
 fail=0
 
 shopt -s nullglob
-skills=( np-*/SKILL.md )
+skills=( skills/np-*/SKILL.md )
 shopt -u nullglob
 
 if [ "${#skills[@]}" -eq 0 ]; then
-  echo "FAIL (no np-*/SKILL.md found)"
+  echo "FAIL (no skills/np-*/SKILL.md found)"
   echo "PASS: 0, FAIL: 1"
   exit 1
 fi
 
 for f in "${skills[@]}"; do
-  dir="${f%%/*}"
+  dir="$(basename "${f%/*}")"
   errors=""
 
   # (a) opening --- block
