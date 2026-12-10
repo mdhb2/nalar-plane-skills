@@ -1,0 +1,6 @@
+# NFR-006: tidak ada secret yang tersimpan di repo.
+.nalarplane/
+.env
+*.token
+*secret*
+*.log
