@@ -35,11 +35,13 @@ nalarplane-skills/
 ├── nps-prd.md
 ├── docs/architecture.md roadmap.md skill-catalog.md development-guide.md
 │        installation.md update-uninstall.md troubleshooting.md
-├── np-master/SKILL.md
-├── np-explore/ np-to-task/ np-slice/ np-execute/ (SKILL.md + references/)
-├── np-init/ np-project-context/ np-plane-read/ np-plane-write/
-│   np-handoff/ np-log/ np-status/ np-verify/ np-planning/ (SKILL.md)
-├── np-standards/SKILL.md + references/*.md
+│        mcp-capability-matrix.md
+├── skills/
+│   ├── np-master/ (SKILL.md)
+│   ├── np-explore/ np-to-task/ np-slice/ np-execute/ (SKILL.md + references/)
+│   ├── np-init/ np-project-context/ np-plane-read/ np-plane-write/
+│   │   np-handoff/ np-log/ np-status/ np-verify/ np-planning/ (SKILL.md)
+│   └── np-standards/SKILL.md + references/*.md
 └── tests/fixtures/ schemas/ validation/ scenarios/
 ```
 
@@ -102,7 +104,7 @@ Master dilarang menyalin isi skill lain; cukup routing + referensi.
 
 ## Skill Authoring Conventions
 
-- Satu skill = satu folder `np-<nama>/` berisi `SKILL.md`. `name` di frontmatter harus sama dengan nama folder.
+- Satu skill = satu folder `skills/np-<nama>/` berisi `SKILL.md`. `name` di frontmatter harus sama dengan nama folder.
 - Frontmatter minimal:
   ```yaml
   ---
@@ -111,7 +113,7 @@ Master dilarang menyalin isi skill lain; cukup routing + referensi.
   ---
   ```
   Description harus menjelaskan fungsi dan kondisi aktivasi agar discovery runtime bekerja.
-- `SKILL.md` < 500 baris, instruksi utama saja. Detail panjang → `references/*.md` (template, contoh). Tiga lapis progressive disclosure: metadata → SKILL.md → references. Jangan muat semua info setiap panggilan.
+- `SKILL.md` < 500 baris, instruksi utama saja. Detail panjang → `skills/np-<nama>/references/*.md` (template, contoh). Tiga lapis progressive disclosure: metadata → SKILL.md → references. Jangan muat semua info setiap panggilan.
 - Satu tanggung jawab per skill, dapat dibaca/diuji/diupdate independen. Hindari duplikasi — aturan bersama (rich-text, marker, template INTENT/PRD/SRS/HANDOFF/LOG, status & verification policy) milik `np-standards`; skill lain merujuk, bukan menyalin.
 - Penamaan requirement bila perlu: `FR-001 BR-001 VR-001 EC-001 API-001 DB-001 AC-001 TEST-001`.
 - Jangan buat framework testing yang lebih kompleks dari kebutuhan. Reference file hanya bila diperlukan.
@@ -128,7 +130,7 @@ Master dilarang menyalin isi skill lain; cukup routing + referensi.
 
 - Lima marker, disimpan sebagai **Plane Comments** (bukan attachment), format **bold + underline**: `#PRD` (PRD produk), `#SRS` (spesifikasi subtask), `#INTENT` (tujuan + batas), `#HANDOFF` (kondisi lanjutan), `#LOG` (riwayat penting).
 - Description dan Comments wajib rich-text HTML / format MCP yang didukung. Dilarang mengandalkan raw Markdown untuk render di Plane. Uji write → read-back render langsung sebelum finalisasi.
-- Template canonical ada di `np-standards/references/`: `rich-text-conventions.md intent-template.md prd-template.md srs-template.md handoff-template.md parent-handoff-template.md log-template.md`.
+- Template canonical ada di `skills/np-standards/references/`: `rich-text-conventions.md intent-template.md prd-template.md srs-template.md handoff-template.md parent-handoff-template.md log-template.md`.
 
 ### Evidence-Based Execution (`np-execute` family)
 
@@ -140,11 +142,9 @@ Tidak ada runner otomatis — pengujian = prompt realistis + verifikasi manual t
 
 ```bash
 # Validasi statis yang selalu jalan sebelum klaim selesai:
-ls np-*/SKILL.md                                  # tiap skill punya SKILL.md
-grep -L '^name:' np-*/SKILL.md                    # frontmatter name hilang?
-grep -L '^description:' np-*/SKILL.md             # frontmatter description hilang?
-awk 'END{print NR}' np-*/SKILL.md                 # tiap SKILL.md < 500 baris
-grep -rn 'TODO\|FIXME\|PLACEHOLDER' np-*/SKILL.md  # tidak ada stub (kecuali placeholder master Phase 2 yang disengaja)
+bash tests/validation/check-skills.sh             # semua skill PASS (cek frontmatter, <500 baris, tanpa pola kredensial)
+ls skills/np-*/SKILL.md                          # tiap skill punya SKILL.md
+grep -rn 'TODO\|FIXME\|PLACEHOLDER' skills/np-*/SKILL.md  # tidak ada stub (kecuali placeholder master Phase 2 yang disengaja)
 ```
 
 - **Phase 2 (basic):** A discovery, B master routing (minta info project → skill tepat), C init (`.nalarplane/` setelah user pilih project), D plane read, E plane write + read-back, F ambiguous context (tolak tebak project/task).
@@ -208,6 +208,6 @@ Terbuka (PRD §12, butuh keputusan sebelum implementasi dependen): nama repo fin
 
 ## Additional Notes
 
-- Repo saat ini baru berisi `nps-prd.md` — artinya Phase 1 (foundation, catalog, architecture docs) adalah langkah berikutnya.
+- Phase 1–2 selesai (foundation + 6 basic skill di `skills/`); langkah berikutnya mengikuti roadmap di `docs/roadmap.md`.
 - Prinsip produk: **Simple → Modular → Testable → Portable → Maintainable**. User pengambil keputusan akhir; Plane SoT; NPS hanya workflow/instruction layer.
 - Project Definition of Done v1 (ringkas): master satu-satunya entry; 4 main + 10 supporting tersedia; init + Parent/Subtask + PRD/SRS-as-comments + marker + rich-text + HANDOFF/LOG/evidence-status bekerja; install/update/uninstall dari GitHub bekerja; OpenCode+OMP+Hermes teruji; docs + rilis v1.0.0 siap.
