@@ -7,7 +7,7 @@ description: Creates and updates Plane work items, comments, Pages, and Cycle/Mo
 
 1. Read before write: retrieve the current item (`workitem retrieve`) or list existing comments (`workitem_comment list`) first.
 2. Duplicate prevention: if a comment with the same marker (`#PRD`, `#SRS`, `#INTENT`, `#HANDOFF`, `#LOG` in bold + underline) already exists and the intent is to create, do NOT create a second one — report it and ask.
-3. Write with HTML:
+3. Write with HTML (ONE compact single-line string, no `\n`, no empty `<p>` / text-less `<li>` — see `../np-standards/references/rich-text-conventions.md`):
    - Work item → `workitem create` / `workitem update` with `description_html`. Cycle/Module assignment is NOT a work-item field — assign after the item exists (step 4).
    - Comment → `workitem_comment create` / `workitem_comment update` with `comment_html`, e.g. `<p><u><strong>#LOG</strong></u> text</p>`.
    - Page → `page create` with `name` + `description_html` (+ `project_id` for project pages). Deleting a page requires archiving first (`page archive`, then `page delete`).
