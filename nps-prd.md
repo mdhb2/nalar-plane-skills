@@ -52,7 +52,7 @@ Pengembangan dibagi menjadi enam tahap:
 | 3 done | Distribusi dan lifecycle     | Install, update, uninstall        |
 | 4 done | Main skills                  | Empat workflow utama              |
 | 5 done | Supporting skills            | Seluruh skill pendukung           |
-| 6      | Integrasi dan finalisasi     | NPS v1 siap digunakan             |
+| 6 done | Integrasi dan finalisasi     | NPS v1 siap digunakan             |
 
 Urutan ini menjadi acuan utama pengembangan.
 

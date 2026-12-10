@@ -12,6 +12,7 @@ Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Phase 5: 7 template kanonis di `skills/np-standards/references/`; 4 basic skill disempurnakan; 5 skill baru (`np-handoff`, `np-log`, `np-status`, `np-verify`, `np-planning`); dedup inline Phase-4.
 - Phase 6: final `np-master` integration (main + supporting routing, context awareness, error handling); E2E A/B/C terverifikasi di project MDHB2 (Parent+PRD → 2 Subtask+SRS → eksekusi → LOG/HANDOFF → In Progress); `docs/troubleshooting.md`.
 - Matrix: Page (`list/retrieve/create/archive/delete`), Cycle/Module (`manage_workitems`+`list_workitems`) Didukung; batasan `workitem update → Done` (HTTP 400 konsisten, project ini) + cascade delete Parent→Subtasks tercatat.
+- `np-master` Scenario A routing fix: Intent Detection klasifikasi dulu (`needs_project`/`needs_task`); path `np-explore` lewati Project Check; task-ask hanya saat `needs_task=true`.
 
 ### Known limitations
 

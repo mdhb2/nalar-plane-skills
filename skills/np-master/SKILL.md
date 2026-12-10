@@ -6,20 +6,27 @@ description: Single entry point for NalarPlane Skills; detects intent, checks pr
 ## Intent Detection
 
 1. NPS-related or needs Plane access? → handle below. Otherwise → say so and do nothing.
-2. User names a task explicitly (identifier like `MDHB2-3`, or a UUID in context)? → use it.
-3. Task unclear or missing? → ask. NEVER guess a project or task.
+2. Classify BEFORE any project/task check and set `needs_project` / `needs_task`:
+   - New idea / ambiguous need / asks to explore or clarify → `np-explore` path, `needs_project=false`, `needs_task=false`.
+   - Approved exploration → create Parent Task + PRD → `np-to-task` path, `needs_project=true`, `needs_task=false` (task will be created, never asked).
+   - Parent Task with current `#PRD` to split → `np-slice` path, `needs_project=true`, `needs_task=true`.
+   - Subtask or Parent with SRS to implement → `np-execute` path, `needs_project=true`, `needs_task=true`.
+   - Project info/data reads → `np-plane-read`, `needs_project=true`, `needs_task=false` unless a specific item is named.
+   - Create/update work item or comment (outside `np-to-task`) → `np-plane-write`, `needs_project=true`.
+   - Resume/HANDOFF/status/verify/planning/log → corresponding supporting skill, `needs_project=true`, `needs_task=true` (task required).
+3. Task rule (only when `needs_task=true`): use explicit identifier (`MDHB2-3` or UUID in context) if present; if unclear or missing → ask, NEVER guess. When `needs_task=false` → do NOT ask for a task, proceed to routing.
 
 ## Project Check
 
-1. `.nalarplane/config.json` missing → route to `np-init` (list projects, let the user choose).
-2. Config present → validate the project via `np-project-context`.
-3. Validation fails → report the mismatch, route back to `np-init`.
+1. If `needs_project=false` (the `np-explore` path) → SKIP this section entirely; go directly to `## Main Routing`. Do NOT require `.nalarplane/config.json`, do NOT route to `np-init`, do NOT validate.
+2. Else (`needs_project=true`): (a) config missing → route to `np-init` (list projects, let the user choose); (b) config present → validate via `np-project-context`; (c) validation fails → report mismatch, route back to `np-init`.
+3. `np-to-task` resolves the project AFTER exploration approval (its own step 2), so `unknown` at explore time is valid — record `project: unknown` per `np-explore` step 1 and continue.
 
 ## Basic Routing
 
 - Wants project info or data → `np-plane-read`.
 - Wants to create/update a work item or comment → `np-plane-write` (requires user confirmation for new items; approval for deletes).
-- Folder not linked yet → `np-init`.
+- Folder not linked yet AND needs_project=true → `np-init`. (Never on the np-explore path.)
 - Needs shared rules (markers, rich-text, verification) → `np-standards` (referenced internally, not user-facing).
 
 ## Main Routing
