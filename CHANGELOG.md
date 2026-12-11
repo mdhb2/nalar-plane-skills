@@ -4,6 +4,14 @@ Semua perubahan penting pada project ini dicatat di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.1.1] - 2026-12-11
+
+### Added
+
+- Status policy bersama (`np-standards` + § output CTA): auto-`In Progress` setelah coding selesai, ask-before-`Done` (kecuali instruksi auto-`Done` eksplisit per task/run), Done-LOG (`#LOG` done-summary + mirror link-only di Parent), konvensi CTA `👉 Kenapa | Apa | Bagaimana | Aksi`.
+- Default scope `activeStates()` untuk `workitem list` batch (filter server-side via grup `unstarted`+`started`; envelope `tasks.json` bawa `scope`); dup-check `np-to-task` dan refresh coverage `np-slice` tetap full/unfiltered.
+- `np-slice` creation order = identifier order: grup sesuai urutan FR di PRD, topological sort stabil, create Subtask sekuensial satu-per-satu (larang create paralel — identifier Plane ikut waktu creation), verifikasi akhir assert urutan identifier = urutan creation.
+
 ## [1.1.0] - 2026-12-11
 
 ### Added
