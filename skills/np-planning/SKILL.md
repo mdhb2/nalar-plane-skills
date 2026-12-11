@@ -15,7 +15,7 @@ description: Orders Subtasks by dependency and groups them by Cycle/Module — t
 
 ## Procedure
 
-1. Build `blocks/blocked-by` pairs from SRS dependency lines; order topologically.
+1. Build `blocks/blocked-by` pairs from SRS dependency lines; order topologically STABLY — groups with no dependency path between them keep their input (PRD appearance) order. Never reorder independent groups arbitrarily; output order is execution order.
 2. Read cycles/modules from `.nalarplane/index/cycles.json` / `modules.json` first; call `cycle list` / `module list` only on cache miss, for grouping candidates.
 3. Assign work items to Cycle/Module: `cycle manage_workitems --add-ids` / `module manage_workitems --add-ids`, then read back via `list_workitems`. If no verified write op applies (e.g. target cycle completed — rejected by Plane), record grouping by name in the output + HANDOFF with no assignment call.
 4. Report order + grouping outcome.
