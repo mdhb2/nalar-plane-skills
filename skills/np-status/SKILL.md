@@ -18,6 +18,7 @@ description: Moves task status evidence-gated against the project's real states 
 2. Auto-`In Progress`: after implementation/coding work completes, move to `In Progress` automatically — no user confirmation needed (evidence = implementation result ref).
 3. Ask-before-`Done`: Done-path (`completed` group) requires BOTH a verification pass (acceptance criteria met + green tests) AND explicit user confirmation for that task — EXCEPT on a prior explicit auto-`Done` instruction from the user for that task/run. Auto-`Done` without evidence is refused: stay at `In Progress` and inform the user why + what evidence is missing.
 4. `workitem update` state to the resolved id; cheap read-back = ONE `retrieve` on the returned object (no second `list`). When the server rejects a listed state (HTTP 400 on `update`), do NOT retry blindly: verify the rejection on a second item, then refuse with the reason, record the limitation, and finish on the closest working state (e.g. `In Progress`) with the HANDOFF as completion evidence — report both.
+5. Done-LOG (REQUIRED on every Done-path close): after the step-4 update attempt, write ONE #LOG done-summary via `np-log` (reuse the partitioned `comment list`, no fresh list) citing the terminal state — Done, or the closest working state + rejection reason when the server refuses. The LOG + HANDOFF stand as completion evidence when the state move itself is refused.
 
 ## Output
 

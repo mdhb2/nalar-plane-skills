@@ -19,6 +19,7 @@ description: Records and reads decision/error/solution/verification LOG entries 
 3. Perf entry (P2 — ONE per workflow run, written by the owning workflow `np-to-task`/`np-slice`/`np-execute`, not per event): `Kind: perf` with `mcp_calls`, `plane_io_ms`, `cache`, per-type reads/writes, `retries`, and within/over budget verdict per `np-standards` § Perf Budgets. Aggregated counts only — never per-call rows.
 4. Read: reuse the caller's already-partitioned `comment list` (`#LOG` marker, mirrors included) where available; otherwise ONE `comment list` + selective `retrieve` for the entries needed.
 5. Append-only: corrections are new entries — never update or delete existing LOG entries (perf and mirror entries included — a corrected run writes a new entry).
+6. Done-summary (on Done-path close only): roll up the task's existing #LOG entries from the already-partitioned `comment list` (no fresh list) into ONE `Kind: done-summary` entry per `log-template.md` § Done-summary (how done + problem-to-solution rollup + evidence refs) + cheap read-back (ONE `retrieve`). Subtask done-summary gets a Parent link-only mirror like any Subtask #LOG.
 
 ## Output
 

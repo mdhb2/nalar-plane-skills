@@ -28,6 +28,20 @@ Setiap MCP call ≈ 0.9–2.0 s end-to-end (median ~1.3 s). Serial N call ≈ N 
 | `cycle list` / `module list` | 921 / 861 ms | 1,8 / 2,5 KB | via index dulu |
 | Paralel x4 (project+state+cycle+module) | 1359 ms | — | vs serial 4460 ms (**3,3×**) |
 
+## Probe 2026-12-11 — stateGroup scope (project MDHB2, 11 items)
+
+`state list` mapping: Backlog→`backlog`, Todo→`unstarted`, In Progress→`started`, Done→`completed`, Cancelled→`cancelled`. `activeStates()` = `unstarted`+`started` = Todo + In Progress.
+
+| Probe | Result | Note |
+|---|---|---|
+| `count` total | 11 | all `completed` on this project |
+| `count --pql 'stateGroup IN activeStates()'` | 0 (894 ms) | filter verified server-side |
+| `count --pql 'stateGroup IN openStates()'` / `= "backlog"` | 0 / 0 | consistent |
+| `count --group-by state__group` | 11× `completed` | cheap distribution probe |
+| `list --pql 'stateGroup IN activeStates()' --per-page 50` | 140 B envelope, 0 items (959 ms) | vs 70 KB full (4282 ms this run — latency varies 1–10 s; payload win is the stable gain) |
+
+Default scope for all batch `list`/`count` per `np-standards` § Default List Scope. Exceptions: dup-check unfiltered, slice final coverage refresh full. `parent` filtering still client-side only (PQL rejects it, § Forbidden).
+
 ## Forbidden / Broken (terbukti via benchmark — JANGAN dipakai skill)
 
 | Pola | Bukti | Pengganti |

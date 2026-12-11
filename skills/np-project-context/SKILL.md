@@ -17,6 +17,7 @@ description: Identifies and validates the active project linking a local folder 
 5. Task from conversation (only when the workflow needs a task):
    - Explicit identifier in context (e.g. `MDHB2-3` via `workitem retrieve_by_identifier`) or UUID already in context → resolve it and return the task.
    - UUID present in `.nalarplane/index/tasks.json` → use the cached entry directly (no `retrieve`); verify with ONE `retrieve` only if the workflow will write to it.
+- UUID absent from a scoped index (`scope` = activeStates pql — likely a closed item) → ONE `retrieve` by UUID to resolve it; never widen to a full `list` for one lookup.
    - Ambiguous or unnamed → `workitem count` with `pql: title ~ "<keyword>"` for candidates (77 B vs 70 KB `list FULL`), then present them and ask. NEVER pick a task by guessing.
 
 ## Config Format

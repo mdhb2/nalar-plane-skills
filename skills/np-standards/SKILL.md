@@ -26,7 +26,14 @@ description: Owner of NPS shared rules and canonical templates — rich-text, ma
 - Auto-`In Progress`: after implementation/coding work completes on a task, move it to `In Progress` automatically — no user confirmation needed (evidence = implementation result ref).
 - Ask-before-`Done`: NEVER move to `Done` without explicit user confirmation for that task, EXCEPT on a prior explicit auto-`Done` instruction from the user for that task/run.
 - Auto-`Done` still requires verification evidence (acceptance criteria met + green tests per Verification Policy). Without evidence refuse the auto-`Done`, stay at `In Progress`, and inform the user why + what evidence is missing.
+- Done-LOG: every Done-path close writes ONE #LOG done-summary (how done + problem-to-solution rollup + evidence refs); shape: `references/log-template.md` § Done-summary.
 
+## Default List Scope (P0 — activeStates default)
+
+- Every `workitem list`/`count` defaults to `--pql 'stateGroup IN activeStates()'` (= Todo + In Progress via groups `unstarted`+`started`; mapping confirmed via `state list`, matrix § Probe 2026-12-11). Filter on GROUPS, never names — names vary per project.
+- Full/unfiltered reads ONLY on: (a) explicit user scope ("semua", "done", "backlog", ...), (b) dup-checks (`np-to-task` — Done duplicates count), (c) coverage/HANDOFF aggregation over finished Subtasks (`np-slice` final refresh stays full).
+- Cache-miss on a scoped index (identifier absent — likely closed item) → ONE `retrieve_by_identifier`, optionally merge into index. Never widen the batch list for one lookup.
+- `tasks.json` envelope carries `scope` (the PQL used, or `full`); TTL/invalidation rules unchanged.
 ## Verification Policy
 
 - NEVER claim an operation succeeded before MCP confirms it.
@@ -48,8 +55,8 @@ Budgets are MCP-call counts per workflow run (cache-hit path; retries excluded).
 |---|---|---|
 | `to-task` (1 Parent) | ≤ 6 | count + create + 2×(create+retrieve) + index update |
 | `slice` (per Subtask, amortized) | ≤ 4 | create + INTENT + SRS + read-backs; batch `list`/`count` amortized |
-| `execute` Mode B (1 Subtask) | ≤ 12 | batch-read 3–4 + In-Progress 2 + LOG + mirror 4 + HANDOFF 2 + status 2–3 (cached ids) |
-| `execute` Mode A (N Subtasks) | ≤ 5 + 3×N | 5 Parent-level + LOG-mini 2 + deferred HANDOFF/status amortized (no per-Subtask Parent mirror — aggregate HANDOFF carries the links) |
+| `execute` Mode B (1 Subtask) | ≤ 12 (≤ 16 on Done close) | batch-read 3–4 + In-Progress 2 + LOG + mirror 4 + HANDOFF 2 + status 2–3 (cached ids); Done close adds done-summary + mirror 4 |
+| `execute` Mode A (N Subtasks) | ≤ 5 + 3×N (+4 per Done-closed Subtask) | 5 Parent-level + LOG-mini 2 + deferred HANDOFF/status amortized (no per-Subtask Parent mirror — aggregate HANDOFF carries the links); each Done close adds done-summary + mirror |
 
 Counters to record in the `perf` entry: `mcp_calls`, `plane_io_ms` (sum of measured call durations), `cache` (hit/miss/partial), per-type reads/writes, `retries`. Never log per-call rows — one aggregated entry per run.
 

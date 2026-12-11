@@ -20,3 +20,7 @@ Perf entry compact shape (P2 — ONE entry per workflow run, appended to the run
 Mirror entry (link-only, written on the Parent — never body copy):
 <p><u><strong>#LOG</strong></u></p><p><strong>Kind:</strong> mirror</p><p><strong>When:</strong> YYYY-MM-DD</p><p><strong>What:</strong> subtask=&lt;IDENT&gt; log=&lt;comment-id&gt; kind=&lt;original-kind&gt;</p><p><strong>Evidence:</strong></p><ul><li><p>see Subtask &lt;IDENT&gt; comment &lt;comment-id&gt;</p></li></ul><p><strong>Result:</strong> pointer only — body lives on the Subtask</p>
 Rule: write the mirror AFTER the Subtask LOG read-back succeeds (comment id known); the mirror needs its own cheap read-back (ONE `retrieve`).
+
+Done-summary entry (ONE per task, on Done-path close — user-confirmed or auto-done):
+<p><u><strong>#LOG</strong></u></p><p><strong>Kind:</strong> done-summary</p><p><strong>When:</strong> YYYY-MM-DD</p><p><strong>What:</strong> done=user-confirmed|auto-done task=&lt;IDENT&gt;</p><p><strong>Summary:</strong></p><ul><li><p>problem X -&gt; solution Y</p></li></ul><p><strong>Evidence:</strong></p><ul><li><p>files: ...; tests: ...; AC: lolos per np-verify</p></li></ul><p><strong>Result:</strong> Done (or closest working state + reason)</p>
+Rule: roll up the task's existing #LOG entries (decision/error/solution/verification-evidence) — one line per problem -&gt; solution, evidence refs only. Skip perf/mirror bodies. Subtask done-summary gets a Parent link-only mirror like any Subtask #LOG.

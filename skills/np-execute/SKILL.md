@@ -26,7 +26,7 @@ description: Implements a Plane Parent Task or a single Subtask evidence-based w
 7. Report evidence (test output ref) + `In Progress` confirmation + `#LOG`/`#HANDOFF`/mirror locations + status state + `mcp_calls=N` (count every Plane MCP call this run — P2 instrumentation target).
 ## Procedure Mode A (Parent Task — ordered sweep)
 
-1. Read Parent + ALL Subtasks with ONE `workitem list` (paginated, filter `parent` client-side — PQL has no `parent` field, matrix § Forbidden); partition ONE Parent `comment list` for `#PRD`/`#HANDOFF` in memory.
+1. Read Parent + ALL active Subtasks with ONE `workitem list --pql 'stateGroup IN activeStates()'` (default; full list ONLY on explicit user scope — finished-Subtask states come from HANDOFF/index/`retrieve_by_identifier`, never a second list) (paginated, filter `parent` client-side — PQL has no `parent` field, matrix § Forbidden); partition ONE Parent `comment list` for `#PRD`/`#HANDOFF` in memory.
 2. Build dependency order from SRS dependency lines via `np-planning` (topological).
 3. AGGREGATED SWEEP (P1): execute each Subtask's code+test per Mode B steps 2–4 sequentially in dependency order (NEVER parallel); per Subtask record immediately: auto-`In Progress` via `np-status` + ONE LOG-mini (`comment create` + cheap read-back, evidence ref only) + ONE link-only Parent mirror (`Kind: mirror` — Subtask identifier + Subtask LOG comment id, never body copy) + index update. Defer per-Subtask HANDOFF + `Done` moves — do NOT repeat Mode B steps 5–6 per Subtask.
 4. On blocker stop and record blocker in Parent `#HANDOFF` (create/update + cheap read-back); do not skip the blocked Subtask.
@@ -45,6 +45,7 @@ description: Implements a Plane Parent Task or a single Subtask evidence-based w
 - Delete/archive only with user approval.
 - `type_id`/`page`/`intake` writes forbidden (matrix: unsupported/untested); `Cycle`/`Module` assignment only via `np-planning` + matrix-verified ops.
 - Done-path (either mode) NEVER fires without explicit per-task user confirmation, except on a prior explicit auto-`Done` instruction for that task/run — and auto-`Done` without verification evidence is refused (stay `In Progress`, inform the user).
+- Every Done-path close writes ONE #LOG done-summary via `np-log`/`np-status` (how done + rollup + evidence) — no silent Done; Subtask summaries get a Parent mirror, Parent closes roll up per-Subtask links.
 - Every output that waits on the user MUST end with a 👉 CTA block per `np-standards` § Output CTA Convention (Kenapa/Apa/Bagaimana/Aksi).
 - Rich-text HTML only; marker format and verification policy owned by `np-standards`.
 - On any MCP failure report `op + args + current state` explicitly.

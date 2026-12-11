@@ -22,8 +22,7 @@ description: Initializes a local folder by linking it to one user-chosen Plane p
 6. Build the index (REQUIRED — FR-006 §5.5, not optional):
    - Create dirs: `.nalarplane/index/` and `.nalarplane/pending/` (keep a `.gitkeep` in `pending/` so empty dir survives VCS).
    - Get the project `identifier` (e.g. `MDHB2`) from the step-5 `project retrieve` — needed to build task identifiers below.
-   - Fetch with the validated `projectId`:
-     - tasks → `workitem list --project-id <id>` (paginate: follow `cursor` until exhausted; empty result is valid, not an error).
+    - tasks → `workitem list --project-id <id> --pql 'stateGroup IN activeStates()'` (paginate: follow `cursor` until exhausted; empty result is valid, not an error). Default scope = active work only (Todo + In Progress); full scope ONLY on explicit user request — then envelope `scope` = `full`.
      - cycles → `cycle list --project-id <id>`.
      - modules → `module list --project-id <id>`.
      - pages → `page list --project-id <id>` (on failure write empty list and report it — page reads fall back to empty, never block).
@@ -38,9 +37,8 @@ description: Initializes a local folder by linking it to one user-chosen Plane p
      - `cycles.json`: `items[].{id, name, start_date, end_date}` (`cycle list` returns no `status` field — derive current/upcoming/completed from dates only if needed).
      - `modules.json`: `items[].{id, name, status}`.
      - `pages.json`: `items[].{id, name}`.
-     - Envelope: `{"projectId": "<uuid>", "syncedAt": "<ISO-8601 UTC>", "count": N, "items": [...]}`.
-     - Empty source → `{"projectId": "...", "syncedAt": "...", "count": 0, "items": []}`.
-7. Verify: re-read `config.json` + all four index files from disk, confirm valid JSON and `count == len(items)`. Report linked project name/identifier + per-file counts (e.g. `tasks: 7, cycles: 2, modules: 3, pages: 0`).
+    - Envelope: `{"projectId": "<uuid>", "syncedAt": "<ISO-8601 UTC>", "scope": "<pql-or-full>", "count": N, "items": [...]}` (`scope` records which PQL built this index, e.g. `stateGroup IN activeStates()` or `full`).
+    - Empty source → `{"projectId": "...", "syncedAt": "...", "scope": "<pql-or-full>", "count": 0, "items": []}`.
 8. On any fetch/write failure: report which call failed with what args and what the current state is. Stage nothing as success — `pending/` holds only operations not yet confirmed by MCP, never treated as stored.
 
 - Config holds ids only — no token, no credential of any kind, ever.
