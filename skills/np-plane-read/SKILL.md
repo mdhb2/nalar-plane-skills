@@ -25,7 +25,6 @@ description: Reads Plane data — projects, work items, Subtasks, comments with 
 - `workitem_type` is NOT available on this workspace's plan — never reference `type_id`.
 - Page/Cycle/Module reads verified on this runtime (see matrix Tool Matrix).
 
-## Rules (from np-standards)
-
 - Rich-text comes back as HTML; report it as-is, do not convert to Markdown for Plane.
 - Never assume a tool exists from API docs — this skill uses only matrix-verified ops.
+- When the workflow cannot continue without the user (read failure blocking the task, ambiguous identity), end with a 👉 CTA block per `np-standards` § Output CTA Convention (Kenapa/Apa/Bagaimana/Aksi).

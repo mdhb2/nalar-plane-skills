@@ -24,7 +24,6 @@ description: Creates and updates Plane work items, comments, Pages, and Cycle/Mo
 - Module `manage_workitems` add/remove + `list_workitems` read-back verified.
 - Delete works but is irreversible — request user approval first.
 
-## Rules (from np-standards)
-
 - Marker format, credential policy, and verification policy are owned by `np-standards`.
 - Follow Plane permissions; never invent an access path outside MCP.
+- Every duplicate-marker report (step 2), failure report (step 6), and approval request MUST end with a 👉 CTA block per `np-standards` § Output CTA Convention (Kenapa/Apa/Bagaimana/Aksi).

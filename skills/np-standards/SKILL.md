@@ -17,11 +17,15 @@ description: Owner of NPS shared rules and canonical templates — rich-text, ma
 - SRS → `references/srs-template.md` (with traceability `PRD FR-XXX → this SRS`).
 - HANDOFF → `references/handoff-template.md`; Parent aggregate → `references/parent-handoff-template.md`.
 - LOG → `references/log-template.md` (important events only).
+- Mirror: every Subtask `#LOG` gets a link-only `#LOG` mirror on the Parent (Subtask identifier + Subtask comment id + kind/when — never body copy); shape: `references/log-template.md` § Mirror.
 
 ## Status Policy
 
 - Status follows the project's actual configuration — list states first, never assume fixed names.
 - NEVER treat any status as ownership or a lock. Plane is not a locking system.
+- Auto-`In Progress`: after implementation/coding work completes on a task, move it to `In Progress` automatically — no user confirmation needed (evidence = implementation result ref).
+- Ask-before-`Done`: NEVER move to `Done` without explicit user confirmation for that task, EXCEPT on a prior explicit auto-`Done` instruction from the user for that task/run.
+- Auto-`Done` still requires verification evidence (acceptance criteria met + green tests per Verification Policy). Without evidence refuse the auto-`Done`, stay at `In Progress`, and inform the user why + what evidence is missing.
 
 ## Verification Policy
 
@@ -44,8 +48,8 @@ Budgets are MCP-call counts per workflow run (cache-hit path; retries excluded).
 |---|---|---|
 | `to-task` (1 Parent) | ≤ 6 | count + create + 2×(create+retrieve) + index update |
 | `slice` (per Subtask, amortized) | ≤ 4 | create + INTENT + SRS + read-backs; batch `list`/`count` amortized |
-| `execute` Mode B (1 Subtask) | ≤ 8 | batch-read 3–4 + LOG-mini 2 + HANDOFF 2 + status 2–3 (cached ids) |
-| `execute` Mode A (N Subtasks) | ≤ 5 + 3×N | 5 Parent-level + LOG-mini 2 + deferred HANDOFF/status amortized |
+| `execute` Mode B (1 Subtask) | ≤ 12 | batch-read 3–4 + In-Progress 2 + LOG + mirror 4 + HANDOFF 2 + status 2–3 (cached ids) |
+| `execute` Mode A (N Subtasks) | ≤ 5 + 3×N | 5 Parent-level + LOG-mini 2 + deferred HANDOFF/status amortized (no per-Subtask Parent mirror — aggregate HANDOFF carries the links) |
 
 Counters to record in the `perf` entry: `mcp_calls`, `plane_io_ms` (sum of measured call durations), `cache` (hit/miss/partial), per-type reads/writes, `retries`. Never log per-call rows — one aggregated entry per run.
 
@@ -54,6 +58,12 @@ Counters to record in the `perf` entry: `mcp_calls`, `plane_io_ms` (sum of measu
 - No credential of any kind in repo, examples, fixtures, or tests.
 - Access only via MCP global config / environment.
 - Request user approval for impactful or irreversible operations (delete, archive).
+
+## Output CTA Convention
+
+- Every skill output that needs a user action MUST end with a CTA block: one `👉` line per pending action, naming Kenapa (why the user is needed), Apa (what is asked), Bagaimana (how — exact reply/command/click expected), and Aksi (what the user must do now). Aksi is always present; drop fields that are obvious.
+- Canonical shape (one line per action): `👉 Kenapa: ... | Apa: ... | Bagaimana: ... | Aksi: ...`.
+- No pending action → no CTA. NEVER decorate plain reports with `👉`.
 
 ## References
 

@@ -15,15 +15,12 @@ description: Clarifies ambiguous user needs into exploration output ready for PR
 - Project context is best-effort: try `np-project-context`, continue locally if unavailable.
 - Read `docs/mcp-capability-matrix.md` before any Plane read so only verified ops are used.
 
-## Procedure
-
 1. Attempt project context via `np-project-context` (read `.nalarplane/config.json`, validate with `project retrieve`); if uninitialized or validation fails, CONTINUE exploration locally without forcing `np-init` and record `project: unknown`.
 2. Only call `np-plane-read` if project validated AND user references existing work (identifier like `MDHB2-N` or UUID in context); otherwise do zero Plane calls.
 3. Ask stepwise in small batches (max 3 questions per turn): problem → current situation → goals → requirements → business rules → constraints → edge cases; after each answer update working draft and separate `Facts` vs `Assumptions`.
 4. Stop when the 9 output headings can be filled or only explicit `Open Questions` remain; do not over-question.
 5. Emit `## Output` with exactly these 9 headings: Problem Statement, Goals, Current Situation, Requirements, Business Rules, Constraints, Non-goals, Open Questions, Decisions.
-6. End by asking user approval to proceed to `np-to-task`; on approval state the handoff, do not create anything.
-
+6. End by asking user approval to proceed to `np-to-task` with a 👉 CTA block per `np-standards` § Output CTA Convention (Kenapa/Apa/Bagaimana/Aksi); on approval state the handoff, do not create anything.
 ## Output
 
 - Problem Statement: one paragraph stating the problem in user terms.

@@ -16,3 +16,7 @@ Rule: important-events-only, never per-tool-call. Exception: ONE `perf` entry pe
 
 Perf entry compact shape (P2 — ONE entry per workflow run, appended to the run's HANDOFF-adjacent LOG):
 <p><u><strong>#LOG</strong></u></p><p><strong>Kind:</strong> perf</p><p><strong>When:</strong> YYYY-MM-DDTHH:MM:SSZ</p><p><strong>What:</strong> workflow=<to-task|slice|execute-B|execute-A> task=&lt;IDENT&gt; mcp_calls=N plane_io_ms=T cache=<hit|miss|partial></p><p><strong>Evidence:</strong></p><ul><li><p>reads=R(w_list=W,w_get=G,c_list=C,c_get=G2) writes=W2(updates=U) retries=Rt</p></li></ul><p><strong>Result:</strong> <within|over> budget B (see np-standards § Perf Budgets)</p>
+
+Mirror entry (link-only, written on the Parent — never body copy):
+<p><u><strong>#LOG</strong></u></p><p><strong>Kind:</strong> mirror</p><p><strong>When:</strong> YYYY-MM-DD</p><p><strong>What:</strong> subtask=&lt;IDENT&gt; log=&lt;comment-id&gt; kind=&lt;original-kind&gt;</p><p><strong>Evidence:</strong></p><ul><li><p>see Subtask &lt;IDENT&gt; comment &lt;comment-id&gt;</p></li></ul><p><strong>Result:</strong> pointer only — body lives on the Subtask</p>
+Rule: write the mirror AFTER the Subtask LOG read-back succeeds (comment id known); the mirror needs its own cheap read-back (ONE `retrieve`).

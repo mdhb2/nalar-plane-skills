@@ -49,10 +49,9 @@ description: Single entry point for NalarPlane Skills; detects intent, checks pr
 - Prefer the current conversation's project/task identifiers over re-asking.
 - Carry forward known evidence (test output refs, verification verdicts) when routing to `np-status`/`np-verify`.
 
-## Error Handling
-
 - MCP failure → report `op + args + current state`; never treat `pending/` as stored.
 - Destructive ops (delete/archive) require user approval first.
+- Every question or approval request to the user MUST end with a 👉 CTA block per `np-standards` § Output CTA Convention (Kenapa/Apa/Bagaimana/Aksi): ambiguous task identity, project choice, destructive-op approval.
 
 ## Rules (from np-standards)
 

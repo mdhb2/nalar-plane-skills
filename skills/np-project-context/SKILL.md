@@ -31,7 +31,6 @@ description: Identifies and validates the active project linking a local folder 
 - No token, no credential of any kind in this file — ever.
 - One folder links to exactly one Plane project.
 
-## Rules (from np-standards)
-
 - Shared marker, rich-text, status, and verification policies live in `np-standards`; this skill does not duplicate them.
 - Ambiguous context → ask, never guess.
+- Every ask (re-run `np-init`, task candidates) MUST end with a 👉 CTA block per `np-standards` § Output CTA Convention (Kenapa/Apa/Bagaimana/Aksi).

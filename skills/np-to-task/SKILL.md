@@ -25,13 +25,10 @@ description: Turns approved exploration into a Plane Parent Task with Descriptio
 6. `workitem_comment create` with `comment_html` = `<p><u><strong>#INTENT</strong></u> …tujuan + batas…</p>` + ONE `retrieve` (read-back #2); if an `#INTENT` comment already exists per step-4 check, report and ask instead of creating a second.
 7. `workitem_comment create` with `comment_html` = `<p><u><strong>#PRD</strong></u> …only relevant PRD sections among the 14 canonical (Overview … References)…</p>` + ONE `retrieve` (read-back #3); same duplicate rule as #INTENT.
 8. After success update `.nalarplane/index/tasks.json` with the new Parent entry, then write the run's ONE `#LOG` `perf` entry via `np-log` (counters + within/over budget vs `np-standards` § Perf Budgets). On any MCP failure report `op + args + current state` explicitly; never treat `pending/` as stored; never claim success before read-back.
-9. Report Parent identifier (`<IDENT>-<seq>`), UUID, the three read-back confirmations, and `mcp_calls=N` + `plane_io_ms=T`.
-
-## Output
-
 - Parent identifier + UUID.
 - Confirmation of read-back #1 (work item), #2 (`#INTENT`), #3 (`#PRD`).
 - Duplicate or failure report when creation did not happen, with next action.
+- Every confirmation gate in the Procedure (steps 3–4, duplicate-marker reports in steps 6–7) MUST be asked with a 👉 CTA block per `np-standards` § Output CTA Convention (Kenapa/Apa/Bagaimana/Aksi).
 
 ## Rules
 

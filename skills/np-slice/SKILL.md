@@ -26,11 +26,10 @@ description: Splits an approved Parent Task PRD into atomic testable Subtasks ea
 7. Refuse artificial splitting: 1 Subtask per independently testable behavior; never split by file/layer alone; if PRD too vague to slice, stop and return the specific questions that block slicing.
 8. Final verification: reuse the batch `workitem list` from step 4 (ONE refresh `list` at the end, not per Subtask) to enumerate every Subtask identifier + every traceability link; assert each PRD FR is covered by ≥1 SRS or explicitly deferred with reason; report coverage table. After success, update `.nalarplane/index/tasks.json` with the new Subtask entries, then write the run's ONE `#LOG` `perf` entry on the Parent via `np-log` (counters + within/over budget vs `np-standards` § Perf Budgets).
 
-## Output
-
 - One Subtask per requirement group with identifier, goal, and dependencies.
 - `#INTENT` + `#SRS` comments per Subtask, each read-back verified.
 - Coverage table: every PRD `FR-XXX` → covering Subtask(s) or deferred-with-reason.
+- Every stop-and-ask point (missing/stale inputs in step 1, duplicates in step 6, vague-PRD refusal in step 7) MUST end with a 👉 CTA block per `np-standards` § Output CTA Convention (Kenapa/Apa/Bagaimana/Aksi).
 
 ## Rules
 

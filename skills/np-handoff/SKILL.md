@@ -20,9 +20,8 @@ description: Manages HANDOFF resume state at session end or any resume point —
 3. Read-back verification, CHEAP form: ONE `retrieve` on the created/updated comment. Only then report success.
 4. Parent aggregate HANDOFF: roll up per-Subtask states per `../np-standards/references/parent-handoff-template.md` (evidence table + status summary + the run's `mcp_calls`/`plane_io_ms` perf line).
 
-## Output
-
 - Current `#HANDOFF` comment location + read-back confirmation (single Subtask) or per-Subtask evidence table + status summary (Parent).
+- When the HANDOFF records open blockers or a resume decision the user must make, end with a 👉 CTA block per `np-standards` § Output CTA Convention (Kenapa/Apa/Bagaimana/Aksi).
 
 ## Rules
 

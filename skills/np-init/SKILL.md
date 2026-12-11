@@ -43,11 +43,10 @@ description: Initializes a local folder by linking it to one user-chosen Plane p
 7. Verify: re-read `config.json` + all four index files from disk, confirm valid JSON and `count == len(items)`. Report linked project name/identifier + per-file counts (e.g. `tasks: 7, cycles: 2, modules: 3, pages: 0`).
 8. On any fetch/write failure: report which call failed with what args and what the current state is. Stage nothing as success — `pending/` holds only operations not yet confirmed by MCP, never treated as stored.
 
-## Rules
-
 - Config holds ids only — no token, no credential of any kind, ever.
 - Index holds metadata + IDs only — never description/comment bodies; Plane stays Source of Truth.
 - One folder links to exactly one Plane project.
 - Destructive overwrite requires user approval.
+- The project-choice question (step 3) and every approval request MUST use a 👉 CTA block per `np-standards` § Output CTA Convention (Kenapa/Apa/Bagaimana/Aksi).
 - Never assume a tool exists from API docs — index uses only matrix-verified ops (`docs/mcp-capability-matrix.md`).
 - Shared marker, rich-text, status, and verification policies are owned by `np-standards`; this skill references them, never copies them.

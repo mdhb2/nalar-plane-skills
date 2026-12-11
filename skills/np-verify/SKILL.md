@@ -17,11 +17,8 @@ description: Delivers the pre-Done verdict from acceptance criteria plus impleme
 2. Output the verdict: lolos (all AC met + evidence bundle) or gagal (naming unmet requirements + evidence).
 3. This skill makes no Plane calls — the caller (`np-execute`) handles LOG/HANDOFF/status from the verdict.
 
-## Output
-
 - Verdict lolos/gagal + unmet requirements + evidence bundle.
-
-## Rules
+- On gagal (or any pending user decision), end with a 👉 CTA block per `np-standards` § Output CTA Convention (Kenapa/Apa/Bagaimana/Aksi) naming what is unmet and what the user must supply/decide.
 
 - Without evidence no pass — never verdict lolos on missing test output.
 - No Plane calls from this skill.

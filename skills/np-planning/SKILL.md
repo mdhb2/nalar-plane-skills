@@ -19,10 +19,8 @@ description: Orders Subtasks by dependency and groups them by Cycle/Module — t
 2. Read cycles/modules from `.nalarplane/index/cycles.json` / `modules.json` first; call `cycle list` / `module list` only on cache miss, for grouping candidates.
 3. Assign work items to Cycle/Module: `cycle manage_workitems --add-ids` / `module manage_workitems --add-ids`, then read back via `list_workitems`. If no verified write op applies (e.g. target cycle completed — rejected by Plane), record grouping by name in the output + HANDOFF with no assignment call.
 4. Report order + grouping outcome.
-
-## Output
-
 - Execution order + dependency pairs + Cycle/Module assignment (or name-grouping when assignment is unavailable) with read-back confirmation.
+- When assignment is unavailable or user input is needed, end with a 👉 CTA block per `np-standards` § Output CTA Convention (Kenapa/Apa/Bagaimana/Aksi).
 
 ## Rules
 
