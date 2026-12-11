@@ -14,9 +14,9 @@ description: Moves task status evidence-gated against the project's real states 
 
 ## Procedure
 
-1. Resolve real state ids: `state list` with `project_id` — never invent state names.
+1. Resolve real state ids: prefer the session-cached `state list` (or `.nalarplane/index/tasks.json` state fields); call `state list` with `project_id` only on cache miss or after an HTTP 400 rejection — never invent state names, and never re-list per status move within one workflow.
 2. Move only with evidence: Done-path (`completed` group) requires a verification pass (acceptance criteria met + green tests); otherwise refuse with the reason.
-3. `workitem update` state to the resolved id; read back and report the transition. When the server rejects a listed state (HTTP 400 on `update`), do NOT retry blindly: verify the rejection on a second item, then refuse with the reason, record the limitation, and finish on the closest working state (e.g. `In Progress`) with the HANDOFF as completion evidence — report both.
+3. `workitem update` state to the resolved id; cheap read-back = ONE `retrieve` on the returned object (no second `list`). When the server rejects a listed state (HTTP 400 on `update`), do NOT retry blindly: verify the rejection on a second item, then refuse with the reason, record the limitation, and finish on the closest working state (e.g. `In Progress`) with the HANDOFF as completion evidence — report both.
 
 ## Output
 

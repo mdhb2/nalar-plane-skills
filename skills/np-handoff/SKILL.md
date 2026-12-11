@@ -15,10 +15,10 @@ description: Manages HANDOFF resume state at session end or any resume point —
 
 ## Procedure
 
-1. Read the current HANDOFF: `comment list` for the newest `#HANDOFF` comment, then selective `retrieve`.
-2. Create (`comment_html` per `../np-standards/references/handoff-template.md`) or update the existing HANDOFF (check the list first — update current instead of creating a second).
-3. Read-back verification (REQUIRED): retrieve the created/updated comment and confirm it matches. Only then report success.
-4. Parent aggregate HANDOFF: roll up per-Subtask states per `../np-standards/references/parent-handoff-template.md` (evidence table + status summary).
+1. Read the current HANDOFF: reuse the caller's already-partitioned `comment list` (`#HANDOFF` marker) where available; otherwise ONE `comment list` for the newest `#HANDOFF` comment, then selective `retrieve`.
+2. Create (`comment_html` per `../np-standards/references/handoff-template.md`) or update the existing HANDOFF (check the partitioned list first — update current instead of creating a second).
+3. Read-back verification, CHEAP form: ONE `retrieve` on the created/updated comment. Only then report success.
+4. Parent aggregate HANDOFF: roll up per-Subtask states per `../np-standards/references/parent-handoff-template.md` (evidence table + status summary + the run's `mcp_calls`/`plane_io_ms` perf line).
 
 ## Output
 

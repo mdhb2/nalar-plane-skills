@@ -7,7 +7,12 @@ Entry kinds:
 - decision
 - error
 - solution
+- verification-evidence
+- perf (P2 instrumentation — machine-written, compact; does NOT count as tool-call spam)
 
 Canonical compact shape — ONE single line, no `\n` (see `rich-text-conventions.md`):
 <p><u><strong>#LOG</strong></u></p><p><strong>Kind:</strong> decision | error | solution | verification-evidence</p><p><strong>When:</strong> YYYY-MM-DD</p><p><strong>What:</strong> ...</p><p><strong>Evidence:</strong></p><ul><li><p>...</p></li></ul><p><strong>Result:</strong> ...</p>
-Rule: important-events-only, never per-tool-call.
+Rule: important-events-only, never per-tool-call. Exception: ONE `perf` entry per workflow run (aggregated counts, never per-call rows).
+
+Perf entry compact shape (P2 — ONE entry per workflow run, appended to the run's HANDOFF-adjacent LOG):
+<p><u><strong>#LOG</strong></u></p><p><strong>Kind:</strong> perf</p><p><strong>When:</strong> YYYY-MM-DDTHH:MM:SSZ</p><p><strong>What:</strong> workflow=<to-task|slice|execute-B|execute-A> task=&lt;IDENT&gt; mcp_calls=N plane_io_ms=T cache=<hit|miss|partial></p><p><strong>Evidence:</strong></p><ul><li><p>reads=R(w_list=W,w_get=G,c_list=C,c_get=G2) writes=W2(updates=U) retries=Rt</p></li></ul><p><strong>Result:</strong> <within|over> budget B (see np-standards § Perf Budgets)</p>

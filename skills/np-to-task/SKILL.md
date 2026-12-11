@@ -18,15 +18,14 @@ description: Turns approved exploration into a Plane Parent Task with Descriptio
 ## Procedure
 
 1. Require approved exploration output (9 headings); if missing/incomplete, ask for the gaps and stop — do not invent requirements.
-2. Resolve + validate active project via `np-project-context` (`project retrieve` must succeed); on failure route to `np-init` and stop.
+2. Resolve + validate active project via `np-project-context` (index-first fast path — zero MCP on cache hit); on failure route to `np-init` and stop.
 3. If user approval to create the task is not already in context, request explicit confirmation (name + project identifier) and stop until granted.
-4. Duplicate prevention: `workitem list` (project_id) to check for same-name Parent Task + `workitem_comment list` on candidates; if duplicate found report identifier and ask, do not create.
-5. `workitem create` with `project_id`, `name`, `description_html` containing exactly: ringkasan, tujuan, masalah, solusi tingkat-tinggi, roadmap singkat (HTML `<p>`/`<ul>`, no raw Markdown).
-6. Immediately `workitem retrieve` the new UUID (read-back #1); abort reporting args + state on mismatch.
-7. `workitem_comment create` with `comment_html` = `<p><u><strong>#INTENT</strong></u> …tujuan + batas…</p>`; then `workitem_comment list` + `retrieve` to verify (read-back #2); if an `#INTENT` comment already exists, report and ask instead of creating a second.
-8. `workitem_comment create` with `comment_html` = `<p><u><strong>#PRD</strong></u> …only relevant PRD sections among the 14 canonical (Overview … References)…</p>`; read-back via `retrieve` (read-back #3); same duplicate rule as #INTENT.
-9. On any MCP failure report `op + args + current state` explicitly; never treat `pending/` as stored; never claim success before read-back.
-10. Report Parent identifier (`<IDENT>-<seq>`), UUID, and the three read-back confirmations.
+4. Duplicate prevention (P0 cheap form): `workitem count` with `pql: title ~ "<name-keyword>"` (77 B, 891 ms). Only if count > 0, follow with ONE `workitem list` to identify the candidate + its `comment list` for marker check. If duplicate found report identifier and ask, do not create. NEVER a blind `workitem list` FULL (70 KB) for this.
+5. `workitem create` with `project_id`, `name`, `description_html` containing exactly: ringkasan, tujuan, masalah, solusi tingkat-tinggi, roadmap singkat (HTML `<p>`/`<ul>`, no raw Markdown). The `create` response (full object incl. UUID) IS read-back #1 — do NOT add a `retrieve`.
+6. `workitem_comment create` with `comment_html` = `<p><u><strong>#INTENT</strong></u> …tujuan + batas…</p>` + ONE `retrieve` (read-back #2); if an `#INTENT` comment already exists per step-4 check, report and ask instead of creating a second.
+7. `workitem_comment create` with `comment_html` = `<p><u><strong>#PRD</strong></u> …only relevant PRD sections among the 14 canonical (Overview … References)…</p>` + ONE `retrieve` (read-back #3); same duplicate rule as #INTENT.
+8. After success update `.nalarplane/index/tasks.json` with the new Parent entry, then write the run's ONE `#LOG` `perf` entry via `np-log` (counters + within/over budget vs `np-standards` § Perf Budgets). On any MCP failure report `op + args + current state` explicitly; never treat `pending/` as stored; never claim success before read-back.
+9. Report Parent identifier (`<IDENT>-<seq>`), UUID, the three read-back confirmations, and `mcp_calls=N` + `plane_io_ms=T`.
 
 ## Output
 

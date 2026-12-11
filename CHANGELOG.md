@@ -4,6 +4,19 @@ Semua perubahan penting pada project ini dicatat di file ini.
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.1.0] - 2026-12-11
+
+### Added
+
+- Optimasi performa baca/tulis Plane P0: index-first reads (`.nalarplane/index/*.json`, 0 MCP saat cache hit), dup-check via `workitem count` + `pql: title ~` (891 ms / 77 B vs `list` FULL 1958 ms / 70 KB), SATU `comment list` partisi semua marker, cheap read-back (respons `create` + 1 `retrieve`), read independen concurrent (3,3× vs serial).
+- P1: `np-slice` batch-read (1 `count` + 1 `list` reuse seluruh batch), `np-execute` Mode A agregat (LOG-mini per Subtask + 1 HANDOFF agregat + 1 status sweep), TTL index di `np-standards` (tasks 1 jam, cycles/modules 24 jam, state per-sesi).
+- P2 instrumentasi: kind `#LOG` `perf` + § Perf Budgets (to-task ≤6, slice ≤4/Subtask, execute-B ≤8, execute-A ≤5+3N call) + § Per-Runtime di capability matrix; setiap workflow run mencatat SATU `perf` entry (roundtrip terverifikasi live).
+- Capability matrix: § Performance Baseline (angka ukur langsung 2026-12-11), § Forbidden/Broken (`fields` → null; PQL tanpa field `parent`), baris `workitem count`, § Per-Runtime (OMP terverifikasi; OpenCode/Hermes belum).
+
+### Fixed
+
+- `np-slice`: deskripsi + komentar Subtask wajib compact HTML (perbaikan sebelum rilis ini, commit `db2fa7c`).
+
 ## [1.0.0] - 2026-12-10
 
 ### Added

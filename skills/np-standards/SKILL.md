@@ -9,7 +9,6 @@ description: Owner of NPS shared rules and canonical templates — rich-text, ma
 
 ## Document Markers
 
-- Five markers stored as Plane Comments: `#PRD`, `#SRS`, `#INTENT`, `#HANDOFF`, `#LOG` (bold + underline). Check existence before creating. See marker lines in each template under `references/`.
 
 ## Templates
 
@@ -27,8 +26,28 @@ description: Owner of NPS shared rules and canonical templates — rich-text, ma
 ## Verification Policy
 
 - NEVER claim an operation succeeded before MCP confirms it.
-- Every important write REQUIRES read-back verification.
+- Every important write REQUIRES read-back verification, CHEAP form: the `create`/`update` response (full object) counts as confirmation #1 + exactly ONE `retrieve`. NEVER `create → list → retrieve`.
 - NEVER mark Done without evidence (implementation result + test result).
+
+## Index Cache & TTL (P0/P1 performance)
+
+- `.nalarplane/index/*.json` is the first source for UUIDs, identifiers, states, cycle/module ids. MCP `list` calls only on cache miss.
+- `syncedAt` TTL: `tasks.json` 1 hour; `cycles/modules.json` 24 hours; state ids session-scoped (re-list only after HTTP 400 on `update`).
+- Invalidation: every successful write updates (or invalidates) the affected index entry immediately; any HTTP 400/404 on a cached id forces ONE re-`list` + index refresh before reporting failure.
+- Concurrent independent reads are REQUIRED where the procedure marks them (measured 3.3× faster than serial on this runtime).
+
+## Perf Budgets (P2 instrumentation)
+
+Budgets are MCP-call counts per workflow run (cache-hit path; retries excluded). Every run ends with exactly ONE `#LOG` `perf` entry (shape: `references/log-template.md`); exceeding budget (`Result: over`) is itself a finding to report, not a failure to hide.
+
+| Workflow | Budget (calls) | Notes |
+|---|---|---|
+| `to-task` (1 Parent) | ≤ 6 | count + create + 2×(create+retrieve) + index update |
+| `slice` (per Subtask, amortized) | ≤ 4 | create + INTENT + SRS + read-backs; batch `list`/`count` amortized |
+| `execute` Mode B (1 Subtask) | ≤ 8 | batch-read 3–4 + LOG-mini 2 + HANDOFF 2 + status 2–3 (cached ids) |
+| `execute` Mode A (N Subtasks) | ≤ 5 + 3×N | 5 Parent-level + LOG-mini 2 + deferred HANDOFF/status amortized |
+
+Counters to record in the `perf` entry: `mcp_calls`, `plane_io_ms` (sum of measured call durations), `cache` (hit/miss/partial), per-type reads/writes, `retries`. Never log per-call rows — one aggregated entry per run.
 
 ## Credential Policy
 

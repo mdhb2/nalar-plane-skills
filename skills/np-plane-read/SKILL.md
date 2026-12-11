@@ -5,15 +5,15 @@ description: Reads Plane data — projects, work items, Subtasks, comments with 
 
 ## Procedure
 
-1. Resolve ids first: project UUID from `np-project-context`; work item via explicit identifier (`workitem retrieve_by_identifier`, e.g. `MDHB2-3`) or UUID from context.
-2. Read with the narrowest call that answers the question:
-   - Project detail → `project retrieve`.
-   - Work item list → `workitem list` (with `project_id`; omit it only to search the whole workspace).
-   - Single work item → `workitem retrieve` (returns `description_html` among full fields).
-   - Comments → `workitem_comment list`, then `retrieve` for the one needed.
-3. Subtasks: `workitem list` + filter `parent` == Parent UUID, paginate via `cursor` until exhausted.
-4. Current document: the newest comment carrying a marker (`#PRD`, `#SRS`, `#INTENT`, `#HANDOFF`, `#LOG` in bold + underline per `np-standards`) is the current document for that marker — `comment list`, then selective `retrieve`.
-5. Cycles/Modules: `cycle list` + `retrieve`, `module list` + `retrieve` (both verified on the MDHB2 project: 2 cycles, 3 modules).
+1. Resolve ids index-first: project UUID from `np-project-context` (fast path, zero MCP); work item via explicit identifier (`workitem retrieve_by_identifier`, e.g. `MDHB2-3`), UUID from context, or `.nalarplane/index/tasks.json` entry (identifier ↔ UUID) — no `retrieve` for id-only needs.
+2. Read with the narrowest call that answers the question (run INDEPENDENT reads concurrently — measured 3.3× faster than serial: 1359 ms vs 4460 ms for 4 reads):
+   - Project detail → `project retrieve` (slow path only: index miss/stale).
+   - Duplicate/name check → `workitem count` with `pql: title ~ "<keyword>"` (77 B, 891 ms) — NEVER `workitem list` FULL (70 KB, 1958 ms) for existence checks.
+   - Single work item → `workitem retrieve` (returns `description_html` among full fields). NEVER pass `fields` — it is broken on this runtime (returns all `null`, matrix § Forbidden).
+   - Comments → ONE `workitem_comment list` (`per_page: 50`), partition ALL markers in memory (see step 4), then selective `retrieve` only for markers actually needed.
+3. Subtasks: `workitem list` + filter `parent` == Parent UUID client-side, paginate via `cursor` until exhausted. Rationale: PQL has NO `parent` field (matrix § Forbidden) — server-side subtask filtering is impossible; keep the single list and reuse it for every Subtask in the batch (see `np-slice` batch-read), never re-list per Subtask.
+4. Current document: the newest comment carrying a marker (`#PRD`, `#SRS`, `#INTENT`, `#HANDOFF`, `#LOG` in bold + underline per `np-standards`) is the current document for that marker — partition ONE `comment list` result for all five markers at once, then selective `retrieve` per needed marker. NEVER one `comment list` per marker.
+5. Cycles/Modules: resolve UUIDs from `.nalarplane/index/cycles.json` / `modules.json` first; `cycle list` / `module list` only on cache miss (both verified on the MDHB2 project: 2 cycles, 3 modules). States likewise: cache `state list` result per session, re-list only after HTTP 400 on `update`.
 6. Pages: `page list` (+ `project_id`) / `retrieve` — verified working on this runtime. On read failure: report the failure and treat as empty; do not block the workflow.
 7. Return only the data asked for. Do NOT fetch related items speculatively (token efficiency).
 

@@ -8,14 +8,16 @@ description: Identifies and validates the active project linking a local folder 
 1. Look for `.nalarplane/config.json` in the local project folder.
    - Missing → project is NOT initialized. Route to `np-init` (do not guess a project).
 2. Read `projectId` and `workspace` from the config.
-3. Validate via `project retrieve` with that id:
+3. Index-first validation (P0 fast path): read `.nalarplane/index/tasks.json` envelope (`projectId`, `syncedAt`); if `envelope.projectId` matches config `projectId`, project is active — return WITHOUT any MCP call. Only on cache miss (no index, `projectId` mismatch, or stale per `np-standards` TTL) fall through to step 4.
+4. Slow-path validation via `project retrieve` with that id:
    - Success → compare retrieved project workspace against config `workspace`.
-     - Match → project is active.
+     - Match → project is active; refresh the index envelope `syncedAt` (do not rebuild bodies).
      - Mismatch → report expected vs actual, ask the user to re-run `np-init`. Do not proceed with the mismatched project.
    - Failure (not found / no access) → report the mismatch, ask the user to re-run `np-init`.
-4. Task from conversation (only when the workflow needs a task):
+5. Task from conversation (only when the workflow needs a task):
    - Explicit identifier in context (e.g. `MDHB2-3` via `workitem retrieve_by_identifier`) or UUID already in context → resolve it and return the task.
-   - Ambiguous or unnamed → `workitem list` for candidates, present them, and ask. NEVER pick a task by guessing.
+   - UUID present in `.nalarplane/index/tasks.json` → use the cached entry directly (no `retrieve`); verify with ONE `retrieve` only if the workflow will write to it.
+   - Ambiguous or unnamed → `workitem count` with `pql: title ~ "<keyword>"` for candidates (77 B vs 70 KB `list FULL`), then present them and ask. NEVER pick a task by guessing.
 
 ## Config Format
 
