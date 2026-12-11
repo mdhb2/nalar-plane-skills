@@ -33,6 +33,7 @@ description: Splits an approved Parent Task PRD into atomic testable Subtasks ea
 
 ## Rules
 
+- SRS must be atomic, deterministic, testable, implementation-oriented.
 - Creation order = identifier order: freeze PRD/stable-topological order before writing, then create Subtasks strictly one-by-one in that order — NEVER concurrent creates.
 - `type_id`/`page`/`intake` writes forbidden; `Cycle`/`Module` assignment via `np-planning` (matrix-verified ops only).
 - Rich-text HTML only, compact single-line (no `\n`, no empty `<p>`/`<li>`); marker format and verification policy owned by `np-standards`.
